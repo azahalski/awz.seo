@@ -395,14 +395,51 @@ class Handler
         return false;
     }
 
-    /** @var array<string,string> кеш host по siteId (host берётся только из настроек сайта) */
+    /** @var array<string,string> кеш базового host сайта по siteId (из настроек сайта) */
     protected static array $siteHostCache = [];
+
+    /** убирает префикс www. (регистронезависимо) */
+    protected static function stripWww(string $host): string
+    {
+        return (string)preg_replace('#^www\.#i', '', $host);
+    }
+
+    /**
+     * Отбрасывает порт и приводит хост к нижнему регистру.
+     */
+    protected static function sanitizeHost(string $host): string
+    {
+        $host = strtolower((string)preg_replace('#[^a-zA-Z0-9\.\-\:]#', '', $host));
+        if (preg_match('#^(.+):\d+$#', $host, $m)) {
+            $host = $m[1];
+        }
+        return $host;
+    }
+
+    /**
+     * Проверяет, что хост запроса относится к домену сайта:
+     * совпадает с ним (с учётом www) или является его поддоменом (с учётом www).
+     * Защита от подмены заголовка Host - чужие хосты не используются.
+     */
+    protected static function isSiteHost(string $reqHost, string $siteHost): bool
+    {
+        $reqBare = self::stripWww($reqHost);
+        $siteBare = self::stripWww($siteHost);
+        if ($reqBare === '' || $siteBare === '') {
+            return false;
+        }
+        if ($reqBare === $siteBare) {
+            return true;
+        }
+        //поддомен: sub.example.com / www.sub.example.com для сайта example.com
+        return substr($reqBare, -(strlen($siteBare) + 1)) === '.'.$siteBare;
+    }
 
     protected static function getHost(HttpRequest $request, string $scheme = 'http'): string
     {
         $siteId = defined('SITE_ID') ? (string)SITE_ID : '';
         if (!array_key_exists($siteId, static::$siteHostCache)) {
-            //хост берём только из настроек сайта (b_lang.SERVER_NAME), значение из запроса не используем
+            //базовый хост берём из настроек сайта (b_lang.SERVER_NAME)
             $siteHost = '';
             $res = \Bitrix\Main\SiteTable::getList([
                 'select' => ['SERVER_NAME'],
@@ -417,11 +454,17 @@ class Handler
             }
             static::$siteHostCache[$siteId] = $siteHost;
         }
+        $siteHost = self::sanitizeHost(static::$siteHostCache[$siteId]);
 
-        $host = static::$siteHostCache[$siteId];
+        //хост из заголовка запроса: используем только если он относится к домену сайта
+        //(www-вариант или поддомен), иначе - значение из настроек
+        $reqHost = (string)$request->getServer()->get('HTTP_HOST');
+        if ($reqHost === '') {
+            $reqHost = (string)$request->getServer()->get('SERVER_NAME');
+        }
+        $reqHost = self::sanitizeHost($reqHost);
 
-        //защита от инъекции в заголовок Location
-        $host = (string)preg_replace('#[^a-zA-Z0-9\.\-\:]#', '', $host);
+        $host = ($reqHost !== '' && self::isSiteHost($reqHost, $siteHost)) ? $reqHost : $siteHost;
 
         //убираем стандартный порт схемы: https://host:443 -> https://host, http://host:80 -> http://host
         if (preg_match('#^(.+):(\d+)$#', $host, $matches)) {

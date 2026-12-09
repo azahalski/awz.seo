@@ -144,18 +144,27 @@ class Handler
     }
 
     /**
-     * Проверяет, что хост запроса соответствует домену одного из сайтов (без www).
+     * Проверяет, что хост запроса относится к домену одного из сайтов:
+     * совпадает с ним (с учётом www) или является его поддоменом (с учётом www).
      * Защита от подмены заголовка Host в canonical.
      */
     protected static function isAllowedHost(string $host): bool
     {
-        $bare = (string)preg_replace('#^www\.#i', '', strtolower($host));
-        if ($bare === '')
+        $bare = strtolower((string)preg_replace('#^www\.#i', '', strtolower($host)));
+        if ($bare === '') {
             return false;
+        }
         $res = \Bitrix\Main\SiteTable::getList(['select' => ['SERVER_NAME']]);
         while ($row = $res->fetch()) {
-            $siteHost = (string)preg_replace('#^www\.#i', '', strtolower((string)($row['SERVER_NAME'] ?? '')));
-            if ($siteHost !== '' && $siteHost === $bare) {
+            $siteHost = strtolower((string)preg_replace('#^www\.#i', '', strtolower((string)($row['SERVER_NAME'] ?? ''))));
+            if ($siteHost === '') {
+                continue;
+            }
+            if ($siteHost === $bare) {
+                return true;
+            }
+            //поддомен: sub.example.com / www.sub.example.com для сайта example.com
+            if (substr($bare, -(strlen($siteHost) + 1)) === '.'.$siteHost) {
                 return true;
             }
         }

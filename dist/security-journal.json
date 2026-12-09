@@ -1713,7 +1713,7 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski",
-          "updated_at": "2026-11-28T09:08:43+00:00"
+          "updated_at": "2026-11-28T21:01:14+00:00"
         }
       },
       "events": [
@@ -1773,6 +1773,30 @@
           "run_id": "awz.seo-1795391108",
           "event": "partner_disposition_updated",
           "at": "2026-11-28T09:08:43+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:26:44+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:28:03+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T21:01:14+00:00",
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
@@ -1820,7 +1844,7 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski",
-          "updated_at": "2026-11-28T09:08:43+00:00"
+          "updated_at": "2026-11-28T21:01:14+00:00"
         }
       },
       "events": [
@@ -1880,6 +1904,30 @@
           "run_id": "awz.seo-1795391108",
           "event": "partner_disposition_updated",
           "at": "2026-11-28T09:08:43+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:26:44+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:28:03+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T21:01:14+00:00",
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
@@ -1927,7 +1975,7 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski",
-          "updated_at": "2026-11-28T09:08:43+00:00"
+          "updated_at": "2026-11-28T21:01:14+00:00"
         }
       },
       "events": [
@@ -1987,6 +2035,30 @@
           "run_id": "awz.seo-1795391108",
           "event": "partner_disposition_updated",
           "at": "2026-11-28T09:08:43+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:26:44+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:28:03+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T21:01:14+00:00",
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
@@ -2034,7 +2106,7 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski",
-          "updated_at": "2026-11-28T09:08:43+00:00"
+          "updated_at": "2026-11-28T21:01:14+00:00"
         }
       },
       "events": [
@@ -2094,6 +2166,30 @@
           "run_id": "awz.seo-1795391108",
           "event": "partner_disposition_updated",
           "at": "2026-11-28T09:08:43+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:26:44+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T15:28:03+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1795391108",
+          "event": "partner_disposition_updated",
+          "at": "2026-11-28T21:01:14+00:00",
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
