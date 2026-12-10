@@ -132,8 +132,8 @@ class Handler
         }
 
         if ($descTpl !== '') {
-            $description = (string)$APPLICATION->GetProperty('description', '');
-            if ($description !== '') {
+            $description = (string)$APPLICATION->GetPageProperty('description', '');
+            if ($description !== '' && mb_stripos($description, '#PAGE#') === false) {
                 $APPLICATION->SetPageProperty(
                     'description',
                     $description.' '.htmlspecialcharsbx(self::replaceMacro($descTpl, $pageNum))
@@ -142,13 +142,24 @@ class Handler
         }
 
         if ($pageTitleTpl !== '') {
-            $pageTitle = (string)$APPLICATION->GetProperty('PAGE_TITLE', '');
+
+            $pageTitle = (string)$APPLICATION->GetPageProperty('title', '');
+            $pageTitle2 = (string)$APPLICATION->GetPageProperty('page_title', '');
             if ($pageTitle !== '' && mb_stripos($pageTitle, '#PAGE#') === false) {
                 $APPLICATION->SetPageProperty(
-                    'PAGE_TITLE',
+                    'title',
                     $pageTitle.' '.htmlspecialcharsbx(self::replaceMacro($pageTitleTpl, $pageNum))
                 );
             }
+
+
+            if ($pageTitle2 !== '' && mb_stripos($pageTitle2, '#PAGE#') === false) {
+                $APPLICATION->SetPageProperty(
+                    'title',
+                    $pageTitle2.' '.htmlspecialcharsbx(self::replaceMacro($pageTitleTpl, $pageNum))
+                );
+            }
+
         }
     }
 
