@@ -4,16 +4,16 @@
     "code": "awz.seo"
   },
   "current_state": {
-    "status": "needs_review",
-    "last_run_id": "awz.seo-1795391108",
+    "status": "ready_for_submission",
+    "last_run_id": "awz.seo-1796845211",
     "archive_sha256": null,
     "open_findings": 0,
     "blocking_findings_open": 0,
     "false_positive_findings": 0,
-    "accepted_risk_findings": 4,
-    "fixed_findings": 20,
+    "accepted_risk_findings": 0,
+    "fixed_findings": 25,
     "removed_findings": 0,
-    "total_findings": 24
+    "total_findings": 25
   },
   "runs": [
     {
@@ -156,6 +156,38 @@
         "still_open_findings": 4,
         "reopened_findings": 0,
         "resolved_since_previous_run": 0
+      }
+    },
+    {
+      "run_id": "awz.seo-1796844691",
+      "created_at": "2026-12-09T16:38:50+00:00",
+      "archive_sha256": null,
+      "scanner_request_id": "awz.seo-1796844691",
+      "input_summary": "Найдено 1 уязвимость(ей): 0 high, 1 medium, 0 low. Максимальная severity: medium. Модуль awz.seo v1.1.6 имеет защиту от regex injection (/e-модификатор, валидация паттерна) и insecure deserialization (allowed_classes=>false), file ops защищены realpath containment. Auth checks корректны (AccessController + check_bitrix_sessid / ActionFilter Csrf). Оставшаяся находка -- reflected XSS в options.php (неэкранированный вывод NAME/LID в option element, строка 287-290).",
+      "summary": {
+        "current_scan_findings": 1,
+        "severity_counts": {
+          "low": 1
+        },
+        "new_findings": 1,
+        "still_open_findings": 0,
+        "reopened_findings": 0,
+        "resolved_since_previous_run": 4
+      }
+    },
+    {
+      "run_id": "awz.seo-1796845211",
+      "created_at": "2026-12-09T16:42:13+00:00",
+      "archive_sha256": null,
+      "scanner_request_id": "awz.seo-1796845211",
+      "input_summary": "Модуль awz.seo просканирован: 51 файл проверен, новых уязвимостей не обнаружено. Подтверждено, что предыдущая найденная проблема — reflected XSS в options.php:289-290 (неэкранированный вывод $arSite['NAME'] и $arSite['LID'] в <option>) — исправлена корректно: оба значения обёрнуты в htmlspecialcharsbx(). Вывод сообщения об успешном сохранении через AddSlashesJs() (options.php:613,623) безопасен, т.к. содержит только локализованные строки без пользовательского ввода. Регламентные проверки выполнены по всем категориям чеклиста: Auth Bypass, CSRF, XSS, SQLi, RCE/Code Injection, Command Injection, Path Traversal, Insecure Deserialization, SSRF, Open Redirect, Header Injection, Information Disclosure. Sink'и OS command (exec()), SQL (getConnection->query), deserialize (unserialize), file ops (file_get_contents), Regex injection — все подтверждены как безопасные. riskLevel = none.",
+      "summary": {
+        "current_scan_findings": 0,
+        "severity_counts": {},
+        "new_findings": 0,
+        "still_open_findings": 0,
+        "reopened_findings": 0,
+        "resolved_since_previous_run": 1
       }
     }
   ],
@@ -1677,18 +1709,15 @@
       "fingerprint": "ec4d5f378e7c674bb879c6bcca3eefae",
       "type": "Open Redirect",
       "severity": "medium",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.seo-1795391108",
       "last_seen_run_id": "awz.seo-1795391108",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.seo-1796844691",
       "original_location": {
         "file": "lib/redirect/handler.php",
         "line": "341-358"
       },
-      "current_location": {
-        "file": "lib/redirect/handler.php",
-        "line": "341-358"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/redirect/handler.php",
         "line": "341-358",
@@ -1800,26 +1829,34 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1796844691",
+          "event": "resolved",
+          "at": "2026-12-09T16:38:50+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.seo-1796844691",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00022",
       "fingerprint": "c3bd7553f42c33559fe365e240c1420d",
       "type": "Code Injection",
       "severity": "low",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.seo-1795391108",
       "last_seen_run_id": "awz.seo-1795391108",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.seo-1796844691",
       "original_location": {
         "file": "lib/canonical/handler.php",
         "line": "139-166"
       },
-      "current_location": {
-        "file": "lib/canonical/handler.php",
-        "line": "139-166"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/canonical/handler.php",
         "line": "139-166",
@@ -1931,26 +1968,34 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1796844691",
+          "event": "resolved",
+          "at": "2026-12-09T16:38:50+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.seo-1796844691",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00023",
       "fingerprint": "9f92766b3ea5b45915f41ee6d0601f41",
       "type": "Code Injection",
       "severity": "low",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.seo-1795391108",
       "last_seen_run_id": "awz.seo-1795391108",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.seo-1796844691",
       "original_location": {
         "file": "options.php",
         "line": "154-164"
       },
-      "current_location": {
-        "file": "options.php",
-        "line": "154-164"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "options.php",
         "line": "154-164",
@@ -2062,26 +2107,34 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1796844691",
+          "event": "resolved",
+          "at": "2026-12-09T16:38:50+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.seo-1796844691",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00024",
       "fingerprint": "861faa27af72d60397ef6488b2cd89b5",
       "type": "Cross-Site Scripting",
       "severity": "low",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.seo-1795391108",
       "last_seen_run_id": "awz.seo-1795391108",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.seo-1796844691",
       "original_location": {
         "file": "options.php",
         "line": "289-290"
       },
-      "current_location": {
-        "file": "options.php",
-        "line": "289-290"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "options.php",
         "line": "289-290",
@@ -2193,8 +2246,78 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1796844691",
+          "event": "resolved",
+          "at": "2026-12-09T16:38:50+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.seo-1796844691",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
+    },
+    {
+      "journal_finding_id": "JF-00025",
+      "fingerprint": "7493c6d131e056b62e908d8d59756793",
+      "type": "Cross-Site Scripting",
+      "severity": "low",
+      "status": "fixed",
+      "first_seen_run_id": "awz.seo-1796844691",
+      "last_seen_run_id": "awz.seo-1796844691",
+      "resolved_run_id": "awz.seo-1796845211",
+      "original_location": {
+        "file": "options.php",
+        "line": "287-290"
+      },
+      "current_location": null,
+      "latest_vulnerability": {
+        "file": "options.php",
+        "line": "287-290",
+        "type": "Cross-Site Scripting",
+        "severity": "low",
+        "description": "Отражённый XSS в странице настроек модуля (options.php). Значение $arSite['NAME'] выводится между тегами option без экранирования (строка 290), а $arSite['LID'] выводятся в атрибуте value=... строки 289 также без htmlspecialcharsbx(). Источник -- $currentSite, который берётся из $request->get('SITE_ID') (GET-запрос, строка 183) и передаётся в select как часть $saveUrl. При невалидном SITE_ID происходит фоллбэк на первый активный сайт из БД, но параметр из GET попадает в URL формы и может быть использован для инъекции HTML/JS-кода через параметр SITE_ID или через модифицированное имя сайта в базе данных.",
+        "recommendation": "Экранировать все переменные, идущие в HTML-вывод: NAME и LID -- через htmlspecialcharsbx(); saveUrl -- через htmlspecialcharsbx() в контексте атрибутов; SITE_ID -- через htmlspecialcharsbx() вместо прямого конкатенирования.",
+        "fix": "Before:\n<option value=\"<?=$saveUrl?>&SITE_ID=<?=$arSite['LID']?>\"...>\n    [<?=$arSite['LID']?>] - <?=$arSite['NAME']?>\n</option>\n\nAfter:\n<?php\n$optValue = htmlspecialcharsbx($saveUrl . '&SITE_ID=' . $arSite['LID']);\n$optLabel = htmlspecialcharsbx('[' . $arSite['LID'] . '] - ' . $arSite['NAME']);\n?>\n<option value=\"<?= $optValue ?>\"...>\n    <?= $optLabel ?>\n</option>",
+        "reviewed": {
+          "oldSeverity": "medium",
+          "newSeverity": "low",
+          "changed": true,
+          "category": "stored-xss-trusted-editor-content",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "harden-output-escaping",
+          "confidence": "high",
+          "rationale": "Downgraded because the journal describes a stored XSS source controlled by a Bitrix admin/content editor or another trusted content-management role. In BUS such users can normally publish HTML/JS through legitimate site-management mechanisms, so this is template hardening rather than a high module vulnerability unless a low-privileged/external source is proven."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.seo-1796844691",
+          "event": "detected",
+          "at": "2026-12-09T16:38:50+00:00",
+          "location": {
+            "file": "options.php",
+            "line": "287-290"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.seo-1796845211",
+          "event": "resolved",
+          "at": "2026-12-09T16:42:13+00:00",
+          "status": "fixed"
+        }
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.seo-1796845211",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     }
   ]
 }

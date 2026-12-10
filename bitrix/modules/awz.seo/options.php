@@ -12,6 +12,7 @@ use Awz\Seo\Checker\Checker;
 use Awz\Seo\Redirect\Handler as RedirectHandler;
 use Awz\Seo\Canonical\Handler as CanonicalHandler;
 use Awz\Seo\Meta\Handler as MetaHandler;
+use Awz\Seo\Headers\Handler as HeadersHandler;
 
 /**
  * Разбирает содержимое CSV с парами "старый URL, новый URL".
@@ -174,6 +175,25 @@ if ($request->getRequestMethod()==='POST' && AccessController::isEditSettings() 
         Option::set($module_id, MetaHandler::OPT_PAGEN_TITLE, trim((string)($metaPost['PAGEN_TITLE_TEMPLATE'] ?? '')), $lid);
         Option::set($module_id, MetaHandler::OPT_PAGEN_DESCRIPTION, trim((string)($metaPost['PAGEN_DESCRIPTION_TEMPLATE'] ?? '')), $lid);
         Option::set($module_id, MetaHandler::OPT_PAGEN_PAGE_TITLE, trim((string)($metaPost['PAGEN_PAGE_TITLE_TEMPLATE'] ?? '')), $lid);
+        //заголовки
+        $headersPost = $request->getPost('HEADERS') ?: [];
+        if(!is_array($headersPost)) $headersPost = [];
+        $removeList = trim((string)($headersPost['REMOVE'] ?? ''));
+        Option::set($module_id, HeadersHandler::OPT_REMOVE, $removeList, $lid);
+        $headerRules = [];
+        $hMask = (isset($headersPost['CUSTOM']['MASK']) && is_array($headersPost['CUSTOM']['MASK'])) ? $headersPost['CUSTOM']['MASK'] : [];
+        $hName = (isset($headersPost['CUSTOM']['NAME']) && is_array($headersPost['CUSTOM']['NAME'])) ? $headersPost['CUSTOM']['NAME'] : [];
+        $hValue = (isset($headersPost['CUSTOM']['VALUE']) && is_array($headersPost['CUSTOM']['VALUE'])) ? $headersPost['CUSTOM']['VALUE'] : [];
+        foreach($hMask as $idx => $mask){
+            $mask = trim((string)$mask);
+            $name = trim((string)($hName[$idx] ?? ''));
+            if($mask === '' || $name === '' || !preg_match('/^[A-Za-z0-9-]+$/', $name)) continue;
+            $value = trim((string)($hValue[$idx] ?? ''));
+            if(preg_match('/[\r\n]/', $value)) continue;
+            $headerRules[] = ['MASK' => $mask, 'NAME' => $name, 'VALUE' => $value];
+            if(count($headerRules) >= HeadersHandler::REGEX_MAX_RULES) break;
+        }
+        Option::set($module_id, HeadersHandler::OPT_CUSTOM, !empty($headerRules) ? serialize($headerRules) : '', $lid);
         break;
     }
     LocalRedirect($APPLICATION->GetCurPage(false).'?mid='.htmlspecialcharsbx($module_id).'&lang='.LANGUAGE_ID.'&mid_menu=1&SITE_ID='.urlencode((string)$request->get('SITE_ID')).'&saved=Y');
@@ -575,6 +595,63 @@ $ext = Extension::load("ui.alerts");
                         <span class="awz-switch__slider"></span>
                     </label>
                     <div class="awz-seo-row__desc"><?=Loc::getMessage('AWZ_SEO_OPT_META_ROBOTS_DEV_DESC')?></div>
+                </div>
+            </div>
+        </div>
+
+        <?
+        $valHeadersRemove = Option::get($module_id, HeadersHandler::OPT_REMOVE, "", $currentSite);
+        $headerRulesList = HeadersHandler::getCustomHeaders($currentSite);
+        ?>
+        <div class="awz-seo-card">
+            <div class="awz-seo-card__head">
+                <h2 class="awz-seo-card__title"><?=Loc::getMessage('AWZ_SEO_OPT_HEADERS_HEAD')?></h2>
+                <p class="awz-seo-card__sub"><?=Loc::getMessage('AWZ_SEO_OPT_HEADERS_SUB')?></p>
+            </div>
+
+            <div class="awz-seo-row">
+                <div class="awz-seo-row__label"><?=Loc::getMessage('AWZ_SEO_OPT_HEADERS_REMOVE')?></div>
+                <div class="awz-seo-row__ctrl">
+                    <input class="awz-seo-input awz-seo-input--w" type="text" value="<?=htmlspecialcharsbx($valHeadersRemove)?>" placeholder="X-Powered-CMS, P3P, X-Powered-By" name="HEADERS[REMOVE]"<?=$disabledAttr?>>
+                    <div class="awz-seo-row__desc"><?=Loc::getMessage('AWZ_SEO_OPT_HEADERS_REMOVE_DESC')?></div>
+                </div>
+            </div>
+
+            <div class="awz-seo-row">
+                <div class="awz-seo-row__label"><?=Loc::getMessage('AWZ_SEO_OPT_HEADERS_CUSTOM')?></div>
+                <div class="awz-seo-row__ctrl">
+                    <div id="awz_headers_custom_list">
+                        <?if(empty($headerRulesList)){?>
+                            <div class="awz-regex-row">
+                                <input class="awz-seo-input" type="text" placeholder="<?=htmlspecialcharsbx(Loc::getMessage('AWZ_SEO_OPT_HEADERS_MASK_PH'))?>" name="HEADERS[CUSTOM][MASK][]" value=""<?=$disabledAttr?>>
+                                <input class="awz-seo-input" type="text" placeholder="X-Custom-Header" name="HEADERS[CUSTOM][NAME][]" value=""<?=$disabledAttr?>>
+                                <input class="awz-seo-input" type="text" placeholder="<?=htmlspecialcharsbx(Loc::getMessage('AWZ_SEO_OPT_HEADERS_VALUE_PH'))?>" name="HEADERS[CUSTOM][VALUE][]" value=""<?=$disabledAttr?>>
+                            </div>
+                        <?}else{?>
+                            <?foreach($headerRulesList as $rule){?>
+                                <div class="awz-regex-row">
+                                    <input class="awz-seo-input" type="text" placeholder="<?=htmlspecialcharsbx(Loc::getMessage('AWZ_SEO_OPT_HEADERS_MASK_PH'))?>" name="HEADERS[CUSTOM][MASK][]" value="<?=htmlspecialcharsbx($rule['MASK'] ?? '')?>"<?=$disabledAttr?>>
+                                    <input class="awz-seo-input" type="text" placeholder="X-Custom-Header" name="HEADERS[CUSTOM][NAME][]" value="<?=htmlspecialcharsbx($rule['NAME'] ?? '')?>"<?=$disabledAttr?>>
+                                    <input class="awz-seo-input" type="text" placeholder="<?=htmlspecialcharsbx(Loc::getMessage('AWZ_SEO_OPT_HEADERS_VALUE_PH'))?>" name="HEADERS[CUSTOM][VALUE][]" value="<?=htmlspecialcharsbx($rule['VALUE'] ?? '')?>"<?=$disabledAttr?>>
+                                    <button type="button" class="awz-regex-del" title="удалить" onclick="this.parentNode.remove();return false;"<?=$disabledAttr?>>×</button>
+                                </div>
+                            <?}?>
+                        <?}?>
+                    </div>
+                    <template id="awz_headers_custom_tpl">
+                        <div class="awz-regex-row">
+                            <input class="awz-seo-input" type="text" placeholder="<?=htmlspecialcharsbx(Loc::getMessage('AWZ_SEO_OPT_HEADERS_MASK_PH'))?>" name="HEADERS[CUSTOM][MASK][]" value="">
+                            <input class="awz-seo-input" type="text" placeholder="X-Custom-Header" name="HEADERS[CUSTOM][NAME][]" value="">
+                            <input class="awz-seo-input" type="text" placeholder="<?=htmlspecialcharsbx(Loc::getMessage('AWZ_SEO_OPT_HEADERS_VALUE_PH'))?>" name="HEADERS[CUSTOM][VALUE][]" value="">
+                            <button type="button" class="awz-regex-del" title="удалить" onclick="this.parentNode.remove();return false;">×</button>
+                        </div>
+                    </template>
+                    <?if($canEdit){?>
+                        <button type="button" class="awz-seo-btn awz-seo-btn--ghost" onclick="var l=document.getElementById('awz_headers_custom_list'),t=document.getElementById('awz_headers_custom_tpl');l.appendChild(t.content.cloneNode(true));return false;">
+                            + <?=Loc::getMessage('AWZ_SEO_OPT_HEADERS_CUSTOM_ADD')?>
+                        </button>
+                    <?}?>
+                    <div class="awz-seo-row__desc"><?=Loc::getMessage('AWZ_SEO_OPT_HEADERS_CUSTOM_DESC')?></div>
                 </div>
             </div>
         </div>

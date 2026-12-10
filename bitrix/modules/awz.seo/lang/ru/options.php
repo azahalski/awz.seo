@@ -1,5 +1,14 @@
 <?php
 $MESS['AWZ_SEO_OPT_TITLE'] = "AWZ: SEO Инструменты";
+$MESS['AWZ_SEO_OPT_HEADERS_HEAD'] = "Настройки HTTP-заголовков (обрабатываются на событии OnBeforeEndBufferContent)";
+$MESS['AWZ_SEO_OPT_HEADERS_SUB'] = "Удаление и добавление заголовков средствами PHP";
+$MESS['AWZ_SEO_OPT_HEADERS_REMOVE'] = "Удаляемые заголовки";
+$MESS['AWZ_SEO_OPT_HEADERS_REMOVE_DESC'] = "Список заголовков через запятую, например: X-Powered-CMS, P3P, X-Powered-By. Внимание: модуль удаляет только заголовки, отправленные PHP (header()). Заголовки, отдаваемые на уровне nginx (fastcgi_param, add_header, expires и т.п.), PHP удалить не может — для них настройте nginx (fastcgi_hide_header). Если заголовок отдаётся только nginx'ом и PHP его не выставлял, модуль ничего не удалит";
+$MESS['AWZ_SEO_OPT_HEADERS_CUSTOM'] = "Свои заголовки";
+$MESS['AWZ_SEO_OPT_HEADERS_CUSTOM_DESC'] = "Маска — регулярное выражение URL страницы (без хоста и GET-параметров, можно с разделителями: #^/catalog/#i), при совпадении с которым заголовок добавляется в ответ. Имя заголовка — латиница, цифры и дефис";
+$MESS['AWZ_SEO_OPT_HEADERS_CUSTOM_ADD'] = "Добавить заголовок";
+$MESS['AWZ_SEO_OPT_HEADERS_MASK_PH'] = "маска (#^/catalog/#i)";
+$MESS['AWZ_SEO_OPT_HEADERS_VALUE_PH'] = "значение";
 $MESS['AWZ_SEO_OPT_L_BTN_SAVE'] = "Сохранить настройки";
 $MESS['AWZ_SEO_OPT_SECT2'] = "Права доступа";
 $MESS['AWZ_SEO_OPT_SECT1'] = "Общие настройки";

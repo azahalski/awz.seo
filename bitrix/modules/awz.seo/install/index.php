@@ -136,6 +136,10 @@ class awz_seo extends CModule
             'main', 'OnEpilog',
             $this->MODULE_ID, '\\Awz\\Seo\\Meta\\Handler', 'OnEpilog'
         );
+        $eventManager->registerEventHandlerCompatible(
+            'main', 'OnBeforeEndBufferContent',
+            $this->MODULE_ID, '\\Awz\\Seo\\Headers\\Handler', 'OnBeforeEndBufferContent'
+        );
         return true;
     }
 
@@ -161,6 +165,10 @@ class awz_seo extends CModule
         $eventManager->unRegisterEventHandler(
             'main', 'OnEpilog',
             $this->MODULE_ID, '\\Awz\\Seo\\Meta\\Handler', 'OnEpilog'
+        );
+        $eventManager->unRegisterEventHandler(
+            'main', 'OnBeforeEndBufferContent',
+            $this->MODULE_ID, '\\Awz\\Seo\\Headers\\Handler', 'OnBeforeEndBufferContent'
         );
         return true;
     }
