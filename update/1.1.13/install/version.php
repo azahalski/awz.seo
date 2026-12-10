@@ -1,0 +1,6 @@
+﻿<?
+$arModuleVersion = array(
+	"VERSION" => "1.1.13",
+	"VERSION_DATE" => "2026-12-10 09:44:00"
+);
+?>

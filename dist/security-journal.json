@@ -206,6 +206,23 @@
         "reopened_findings": 0,
         "resolved_since_previous_run": 0
       }
+    },
+    {
+      "run_id": "awz.seo-1796896103",
+      "created_at": "2026-12-10T09:47:38+00:00",
+      "archive_sha256": null,
+      "scanner_request_id": "awz.seo-1796896103",
+      "input_summary": "Обнаружено 2 уязвимости в 2 файлах при анализе 16 файлов модуля awz.seo (52 сканировано). Максимальная severity: medium. Обе находки -- regex injection ведущий к ReDoS в обработчиках пользовательских PCRE-масок (HEADERS_CUSTOM и CANONICAL_REGEX), сохраняемых через админ-панель и применяемых к каждому HTTP-запросу. Отклоненные сигналы recon: Sink: OS command (lib/access/model/usermodel.php:25,59) -- это DatabaseResultModel::exec(), а не OS exec; Sink: SSRF (lib/canonical/handler.php:277 CHTTP::GetLastStatus) -- возвращает внутренний статус текущего ответа, не внешний URL; Sink: deserialize -- все 4 случая используют allowed_classes=>false, вектор недоступен; Open Redirect -- LocalRedirect по rubric является LOW и не считается уязвимостью; Auth checks -- контроллер ajax.php имеет Authentication+CSRF+HttpMethod(POST), admin/menu.php проверяют AccessController::isViewSettings()/isViewRight().",
+      "summary": {
+        "current_scan_findings": 2,
+        "severity_counts": {
+          "medium": 2
+        },
+        "new_findings": 0,
+        "still_open_findings": 2,
+        "reopened_findings": 0,
+        "resolved_since_previous_run": 0
+      }
     }
   ],
   "findings": [
@@ -2384,6 +2401,16 @@
             "line": "197-210"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.seo-1796896103",
+          "event": "detected_again",
+          "at": "2026-12-10T09:47:38+00:00",
+          "location": {
+            "file": "lib/canonical/handler.php",
+            "line": "197-210"
+          },
+          "status": "open"
         }
       ]
     },
@@ -2430,6 +2457,16 @@
           "run_id": "awz.seo-1796896103",
           "event": "detected",
           "at": "2026-12-10T06:50:58+00:00",
+          "location": {
+            "file": "lib/headers/handler.php",
+            "line": "67-70"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.seo-1796896103",
+          "event": "detected_again",
+          "at": "2026-12-10T09:47:38+00:00",
           "location": {
             "file": "lib/headers/handler.php",
             "line": "67-70"
