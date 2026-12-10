@@ -15,8 +15,8 @@ class Handler
 
     /** режим: N - выключен, A - всегда, G - только при наличии GET-параметров */
     public const OPT_MODE = 'CANONICAL_MODE';
-    /** страницы пагинации не канонические: из canonical исключаются PAGEN_N параметры */
-    public const OPT_PAGEN_NONCANONICAL = 'CANONICAL_PAGEN_NONCANONICAL';
+    /** параметры пагинации PAGEN_N всегда сохраняются в canonical (в приоритете над зачисткой GET) */
+    public const OPT_PAGEN_KEEP = 'CANONICAL_PAGEN_KEEP';
     /** исключать из canonical все GET-параметры (кроме перечисленных в CANONICAL_KEEP_GET) */
     public const OPT_STRIP_GET = 'CANONICAL_STRIP_GET';
     /** список GET-параметров через запятую, которые всегда сохраняются в canonical */
@@ -89,25 +89,35 @@ class Handler
         $getPairs = self::parseQueryPairs((string)$query);
         $hasGet = !empty($getPairs);
 
-        //режим "только если есть GET-параметры"
-        if ($mode === 'G' && !$hasGet)
-            return;
-
-        $pagenNonCanonical = Option::get(self::MODULE_ID, self::OPT_PAGEN_NONCANONICAL, 'N', $siteId) === 'Y';
+        $pagenKeep = Option::get(self::MODULE_ID, self::OPT_PAGEN_KEEP, 'N', $siteId) === 'Y';
         $stripGet = Option::get(self::MODULE_ID, self::OPT_STRIP_GET, 'N', $siteId) === 'Y';
         $keepGet = self::parseKeepList((string)Option::get(self::MODULE_ID, self::OPT_KEEP_GET, '', $siteId));
 
         $newPairs = [];
         foreach ($getPairs as $key => $pairs) {
-            //страницы пагинации не канонические: убираем PAGEN_N
-            if ($pagenNonCanonical && preg_match('#^pagen_\d+$#', $key))
+            $isPagen = preg_match('#^pagen_\d+$#i', $key) === 1;
+            //опция «сохранять параметры пагинации»: PAGEN_N остаются в canonical всегда
+            if ($pagenKeep && $isPagen) {
+                foreach ($pairs as $pair)
+                    $newPairs[] = $pair;
                 continue;
+            }
+            //параметры из списка исключений (KEEP_GET) сохраняются всегда
+            if (in_array($key, $keepGet, true)) {
+                foreach ($pairs as $pair)
+                    $newPairs[] = $pair;
+                continue;
+            }
             //полная зачистка GET, кроме разрешённых параметров
-            if ($stripGet && !in_array($key, $keepGet, true))
+            if ($stripGet)
                 continue;
             foreach ($pairs as $pair)
                 $newPairs[] = $pair;
         }
+
+        //режим "только если есть GET-параметры" (по исходному запросу, до фильтрации)
+        if ($mode === 'G' && !$hasGet)
+            return;
 
         $newUri = $path.(!empty($newPairs) ? '?'.implode('&', $newPairs) : '');
 

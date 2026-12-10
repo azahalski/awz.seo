@@ -32,7 +32,7 @@ class Checker
             'REDIRECT_WWW' => Option::get(RedirectHandler::MODULE_ID, RedirectHandler::OPT_WWW, 'N', $siteId),
             'REDIRECT_CUSTOM_COUNT' => count(RedirectHandler::getCustomRedirects($siteId)),
             'CANONICAL_MODE' => Option::get(CanonicalHandler::MODULE_ID, CanonicalHandler::OPT_MODE, 'N', $siteId),
-            'CANONICAL_PAGEN_NONCANONICAL' => Option::get(CanonicalHandler::MODULE_ID, CanonicalHandler::OPT_PAGEN_NONCANONICAL, 'N', $siteId),
+            'CANONICAL_PAGEN_KEEP' => Option::get(CanonicalHandler::MODULE_ID, CanonicalHandler::OPT_PAGEN_KEEP, 'N', $siteId),
             'CANONICAL_STRIP_GET' => Option::get(CanonicalHandler::MODULE_ID, CanonicalHandler::OPT_STRIP_GET, 'N', $siteId),
             'CANONICAL_HTTPS' => Option::get(CanonicalHandler::MODULE_ID, CanonicalHandler::OPT_HTTPS, 'N', $siteId),
             'CANONICAL_INDEX_SLASH' => Option::get(CanonicalHandler::MODULE_ID, CanonicalHandler::OPT_INDEX_SLASH, 'Y', $siteId),

@@ -113,7 +113,7 @@ $redirectOptions = [
 ];
 //опции canonical (per-site)
 $canonicalCheckboxOptions = [
-    CanonicalHandler::OPT_PAGEN_NONCANONICAL,
+    CanonicalHandler::OPT_PAGEN_KEEP,
     CanonicalHandler::OPT_STRIP_GET,
     CanonicalHandler::OPT_HTTPS,
     CanonicalHandler::OPT_INDEX_SLASH,
@@ -404,7 +404,7 @@ $ext = Extension::load("ui.alerts");
         <?
         $canonMode = Option::get($module_id, CanonicalHandler::OPT_MODE, "N", $currentSite);
         $canonicalFields = [
-            CanonicalHandler::OPT_PAGEN_NONCANONICAL => 'PAGEN_NONCANONICAL',
+            CanonicalHandler::OPT_PAGEN_KEEP => 'PAGEN_KEEP',
             CanonicalHandler::OPT_STRIP_GET => 'STRIP_GET',
             CanonicalHandler::OPT_HTTPS => 'HTTPS',
             CanonicalHandler::OPT_INDEX_SLASH => 'INDEX_SLASH',

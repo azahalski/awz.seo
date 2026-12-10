@@ -49,10 +49,10 @@ $MESS['AWZ_SEO_OPT_CANONICAL_MODE_DESC'] = "Управление выводом 
 $MESS['AWZ_SEO_OPT_CANONICAL_MODE_N'] = "Выключен";
 $MESS['AWZ_SEO_OPT_CANONICAL_MODE_A'] = "Добавлять всегда для текущей страницы";
 $MESS['AWZ_SEO_OPT_CANONICAL_MODE_G'] = "Добавлять только если есть GET-параметры";
-$MESS['AWZ_SEO_OPT_CANONICAL_PAGEN_NONCANONICAL'] = "Страницы пагинации не канонические";
-$MESS['AWZ_SEO_OPT_CANONICAL_PAGEN_NONCANONICAL_DESC'] = "Из canonical исключаются параметры пагинации PAGEN_N: /catalog/?PAGEN_1=2 -> canonical на /catalog/";
+$MESS['AWZ_SEO_OPT_CANONICAL_PAGEN_KEEP'] = "Сохранять параметры пагинации в canonical";
+$MESS['AWZ_SEO_OPT_CANONICAL_PAGEN_KEEP_DESC'] = "Параметры пагинации PAGEN_N всегда остаются в canonical, в том числе при включённом исключении GET-параметров: /catalog/?PAGEN_1=2 -> canonical на /catalog/?PAGEN_1=2";
 $MESS['AWZ_SEO_OPT_CANONICAL_STRIP_GET'] = "Исключать GET-параметры из canonical";
-$MESS['AWZ_SEO_OPT_CANONICAL_STRIP_GET_DESC'] = "Canonical указывает на чистый URL страницы без query-строки (кроме параметров из списка исключений)";
+$MESS['AWZ_SEO_OPT_CANONICAL_STRIP_GET_DESC'] = "Canonical указывает на чистый URL страницы без query-строки (кроме параметров из списка исключений и параметров пагинации PAGEN_N — ими управляет отдельная опция «Страницы пагинации не канонические»)";
 $MESS['AWZ_SEO_OPT_CANONICAL_HTTPS'] = "Canonical всегда с https";
 $MESS['AWZ_SEO_OPT_CANONICAL_HTTPS_DESC'] = "В теге canonical схема https используется независимо от схемы текущего запроса";
 $MESS['AWZ_SEO_OPT_CANONICAL_INDEX_SLASH'] = "Заменять index.php на слеш в canonical";
@@ -62,7 +62,7 @@ $MESS['AWZ_SEO_OPT_CANONICAL_SKIP_ERRORS_DESC'] = "Для страниц с ко
 $MESS['AWZ_SEO_OPT_CANONICAL_OVERRIDE'] = "Перезаписывать существующий canonical";
 $MESS['AWZ_SEO_OPT_CANONICAL_OVERRIDE_DESC'] = "При выключенной опции модуль не переопределяет canonical, установленный выше по коду (компонентами или шаблоном сайта)";
 $MESS['AWZ_SEO_OPT_CANONICAL_KEEP_GET'] = "Сохранять в canonical GET-параметры";
-$MESS['AWZ_SEO_OPT_CANONICAL_KEEP_GET_DESC'] = "Список параметров через запятую (например: utm_source,utm_medium), действуют при включённом исключении GET-параметров";
+$MESS['AWZ_SEO_OPT_CANONICAL_KEEP_GET_DESC'] = "Список параметров через запятую (например: utm_source,utm_medium). Параметры из списка всегда сохраняются в canonical и имеют приоритет над опциями «Исключать GET-параметры» и «Страницы пагинации не канонические»";
 $MESS['AWZ_SEO_OPT_CANONICAL_REGEX'] = "Правила preg_replace для canonical";
 $MESS['AWZ_SEO_OPT_CANONICAL_REGEX_DESC'] = "Множественные правила from => to, применяются к итоговому canonical URL по порядку. From - полное регулярное выражение с ограничителями, например: #^https?://(www\\.)?example\\.ru#i, To - замена, например: https://example.com";
 $MESS['AWZ_SEO_OPT_CANONICAL_REGEX_ADD'] = "Добавить правило";
