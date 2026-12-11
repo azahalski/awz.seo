@@ -687,7 +687,7 @@ $ext = Extension::load("ui.alerts");
 if($request->get('saved')==='Y'){
     Extension::load("ui.notification");
     ?>
-    <script>BX.ready(function(){BX.UI.Notification.Center.notify({options: {text: "<?=AddSlashesJs(Loc::getMessage('AWZ_SEO_OPT_SAVED'))?>", closeOnCorrespondingEvent: true}});});</script>
+    <script>BX.ready(function(){BX.UI.Notification.Center.notify({options: {text: "<?=\CUtil::JSEscape(Loc::getMessage('AWZ_SEO_OPT_SAVED'))?>", closeOnCorrespondingEvent: true}});});</script>
     <?
 }
 if($request->get('csv_saved')==='Y'){
@@ -697,7 +697,7 @@ if($request->get('csv_saved')==='Y'){
         ? sprintf(Loc::getMessage('AWZ_SEO_OPT_CSV_SAVED'), $csvCount)
         : Loc::getMessage('AWZ_SEO_OPT_CSV_SAVED_EMPTY');
     ?>
-    <script>BX.ready(function(){BX.UI.Notification.Center.notify({options: {text: "<?=AddSlashesJs($csvMsg)?>", closeOnCorrespondingEvent: true}});});</script>
+    <script>BX.ready(function(){BX.UI.Notification.Center.notify({options: {text: "<?=\CUtil::JSEscape($csvMsg)?>", closeOnCorrespondingEvent: true}});});</script>
     <?
 }
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/epilog_admin.php");
