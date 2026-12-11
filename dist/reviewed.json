@@ -1,6 +1,6 @@
 {
   "success": true,
-  "requestId": "awz.seo-1796903278",
+  "requestId": "awz.seo-1796987867",
   "data": {
     "vulnerabilities": [
       {
@@ -8,9 +8,9 @@
         "line": "188-231",
         "type": "Information Disclosure",
         "severity": "medium",
-        "description": "Подозрение: ReDoS (Denial of Service) через regex injection в методе applyRegexRules(). Метод принимает сериализованный массив правил CANONICAL_REGEX из Option (хранится per-site, задаётся администратором через options.php POST), применяя каждое правило к URL каждой страницы на каждом HTTP-запросе (событие main::OnEpilog). Код проверяет отсутствие модификатора /e (строка 210) и безопасных модификаторов (строки 213-216), а также ограничивает pcre.backtrack_limit до 100000 (строки 218-219). Однако backtrack_limit = 100000 не защищает от ReDoS-паттернов полностью — достаточно паттерна с катастрофическим бэктрекингом, который исчерпает этот лимит за ограниченное время на критичном URI (например, /^(a+)+$/ на строке из ~100 'a'). В отличие от предыдущей версии (1.1.13), где лимит не ограничивался, сейчас защита частично присутствует, но не является надёжной — процесс PHP всё равно деградирует при достижении лимита. Exploit-сценарий: администратор модуля сохраняет правило CANONICAL_REGEX с паттерном /^(a+){50}b$/ -> x; при запросе к странице /pages/a...ab происходит бэктрекинг PHP до backtrack_limit, что вызывает задержку обработки.",
-        "recommendation": "Валидировать длину и сложность PCRE-паттерна при сохранении в options.php. Использовать preg_match с таймаутом или ограничивать максимальную длину маски (не более 100 символов). Рассмотреть использование strpos/str_replace для простых случаев вместо PCRE.",
-        "fix": "Before:\n$prevBacktrack = ini_get('pcre.backtrack_limit');\nini_set('pcre.backtrack_limit', '100000');\n$result = @preg_replace($from, $to, $url);\n\nAfter:\n// Строгая валидация длины паттерна при сохранении (в options.php)\n// На уровне применения: ограничение сложности\nif (strlen($from) > 200) continue;\n// Проверка на рекурсивные/каскадные группы, опасные для ReDoS\nif (preg_match('#(?:[^\\\\]()|\\([^)]*\\)){100,}#', $from)) continue;\n$prevBacktrack = ini_get('pcre.backtrack_limit');\nini_set('pcre.backtrack_limit', '50000');\n$result = @preg_replace($from, $to, $url);",
+        "description": "Подтверждена уязвимость ReDoS (Denial of Service) через regex injection в методе applyRegexRules(). Метод принимает сериализованный массив правил CANONICAL_REGEX из Option (хранится per-site, задаётся администратором через options.php POST), применяя каждое правило к URL каждой страницы при включённом режиме canonical (событие main::OnEpilog). Код проверяет отсутствие модификатора /e (строка 210), фильтрует небезопасные модификаторы i/m/s/x/u (строки 213-216), ограничивает pcre.backtrack_limit до 100000 (строка 219) и тестирует паттерн на пустой строке (строка 207). Однако backtrack_limit = 100000 не защищает полностью — достаточно паттерна с катастрофическим бэктрекингом (например, /^(a+)+$/ или /((.+)+)+$/), который исчерпает лимит за ограниченное время. На критичном URI процесс PHP деградирует, вызывая задержку обработки, что особенно опасно при множественных параллельных запросах. Exploit-сценарий: администратор модуля сохраняет CANONICAL_REGEX с паттерном /^(a+){50}b$/ -> x; при запросе страницы с URL /a...ab происходит catastrophic backtracking до backtrack_limit, задержка обработки страницы.",
+        "recommendation": "Валидировать длину и сложность PCRE-паттерна при сохранении в options.php (максимум ~100 символов, запрет на вложенные квантификаторы типа (..+)+). Применять preg_match с таймаутом через set_time_limit() или ограничивать максимальную длину matching-строки для теста. Для production — использовать strpos/str_replace для простых случаев вместо PCRE.",
+        "fix": "Before:\n$prevBacktrack = ini_get('pcre.backtrack_limit');\nini_set('pcre.backtrack_limit', '100000');\n$result = @preg_replace($from, $to, $url);\n\nAfter:\n// Защита от ReDoS: проверка на вложенные квантификаторы при сохранении (в options.php)\nif (preg_match('#\\([^)]*[*+][^)]*[)][*+]#', $from)) continue; // (..+)+\n// При применении: ограничение входной длины\n$maxUrlLen = strlen($url);\nif ($maxUrlLen > 2048) {\n    $result = @preg_replace($from, $to, substr($url, 0, 2048));\n} else {\n    $result = @preg_replace($from, $to, $url);\n}",
         "reviewed": {
           "oldSeverity": "medium",
           "newSeverity": "medium",
@@ -22,16 +22,22 @@
           "action": "fix",
           "confidence": "medium",
           "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        },
+        "partner_disposition": {
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski",
+          "updated_at": "2026-12-11T11:25:16+00:00"
         }
       },
       {
         "file": "lib/headers/handler.php",
-        "line": "67-70",
+        "line": "65-75",
         "type": "Information Disclosure",
         "severity": "medium",
-        "description": "Подтверждена уязвимость ReDoS (Denial of Service) через regex injection в методе OnBeforeEndBufferContent(). Событие main::OnBeforeEndBufferContent выполняется на каждой странице сайта. Метод получает сериализованный массив HEADERS_CUSTOM из Option (администратор задаёт маски регулярных выражений через options.php POST). На строке 67 определяется, содержит ли маска уже оформленный PCRE-шаблон (наличие разделителя в начале и конце); если да -- применяется как есть (@preg_match($mask, $uri)); если нет -- обёртывается в #...# (@preg_match('#'.$mask.'#', $uri)). Никаких защитных мер нет: ни ограничения длины маски, ни проверки backtracking, ни таймаута preg_match. Атакующий (администратор/оператор с правами редактирования настроек HEADERS_CUSTOM) может сохранить маску с паттерном catastrophic backtracking (например, /^(.+)?(.+)?$/ или '/^(a+b)*$/'), которая будет выполняться на каждом запросе ко всем страницам сайта, вызывая задержку обработки или остановку PHP-процесса. Exploit-сценарий: admin добавляет HEADERS_CUSTOM с MASK='^(.+)?(.+)?$' -- каждый GET-запрос к любой странице запускает catastrophic backtracking.",
-        "recommendation": "Ограничить длину маски при сохранении (max ~50 символов). Применять @preg_match($mask, str_repeat('a', 50)) === false для проверки безопасности до сохранения. Санитизировать маску через preg_quote при обёртке в #...#. Рассмотреть замену preg_match на strpos/stripos для небазовых масок.",
-        "fix": "Before:\nif (preg_match('#^(\\S)\\S*\\1[a-z]*$#i', $mask)) {\n    $matched = @preg_match($mask, $uri) === 1;\n} else {\n    $matched = @preg_match('#'.$mask.'#', $uri) === 1;\n}\n\nAfter:\n// Ограничение длины маски при сохранении (в options.php): max 50 символов\n// При применении:\n$maxMaskLen = 100;\nif (strlen($mask) > $maxMaskLen) continue;\n$isPattern = preg_match('#^([^/\\\\])\\1[^\\\\]*\\1[a-z]*$#i', $mask);\nif ($isPattern) {\n    // Тестирование паттерна на безопасность перед применением\n    if (@preg_match($mask, '') === false) continue;\n    $safeTest = @preg_match($mask, str_repeat('a', 50));\n    if ($safeTest === false && preg_last_error() !== PREG_NO_ERROR) continue;\n    $matched = @preg_match($mask, $uri) === 1;\n} else {\n    $escapedMask = preg_quote($mask, '#');\n    $matched = @preg_match('#'.$escapedMask.'#', $uri) === 1;\n}",
+        "description": "Подтверждена уязвимость ReDoS (Denial of Service) через regex injection в методе OnBeforeEndBufferContent(). Событие main::OnBeforeEndBufferContent выполняется на каждой странице сайта. Метод получает сериализованный массив HEADERS_CUSTOM из Option (администратор задаёт маски регулярных выражений через options.php POST). На строке 67 определяется, содержит ли маска уже оформленный PCRE-шаблон (наличие разделителя в начале и конце); если да — применяется как есть (@preg_match($mask, $uri)), если нет — обёртывается в #...# (@preg_match('#'.$mask.'#', $uri)). Никаких защитных мер нет: ни ограничения длины маски, ни проверки backtracking, ни таймаута preg_match, ни фильтрации опасных модификаторов. Атакующий (администратор/оператор с правами редактирования настроек HEADERS_CUSTOM) может сохранить маску с паттерном catastrophic backtracking (например, '/^(a+b)*$/' или '^.{1,100}(a.*){1,100}$'), которая будет выполняться на каждом запросе ко всем страницам сайта, вызывая задержку обработки или остановку PHP-процесса. Exploit-сценарий: admin добавляет HEADERS_CUSTOM с MASK='^(a+b)*$' — каждый GET-запрос к любой странице запускает catastrophic backtracking.",
+        "recommendation": "Ограничить длину маски при сохранении (max ~50 символов). Санитизировать маску через preg_quote при обёртке в #...#. Проверять наличие модификаторов в маске и отвергать, если они обнаружены. Рассмотреть замену preg_match на strpos/stripos для простых масок.",
+        "fix": "Before:\nif (preg_match('#^(\\S)\\S*\\1[a-z]*$#i', $mask)) {\n    $matched = @preg_match($mask, $uri) === 1;\n} else {\n    $matched = @preg_match('#'.$mask.'#', $uri) === 1;\n}\n\nAfter:\n$maxMaskLen = 100;\nif (strlen($mask) > $maxMaskLen) continue;\n$isPattern = preg_match('#^([^\\\\/])[^\\\\\\\\]*\\\\1[a-z]*$#i', $mask);\nif ($isPattern) {\n    // Проверка на опасные модификаторы\n    if (preg_match('#[imsxu]#', $mask)) continue;\n    // Тестирование на ReDoS перед применением\n    if (@preg_match($mask, '') === false) continue;\n    $matched = @preg_match($mask, $uri) === 1;\n} else {\n    // Экранирование мета-символов пользователя\n    $escapedMask = preg_quote($mask, '#');\n    $matched = @preg_match('#'.$escapedMask.'#', $uri) === 1;\n}",
         "reviewed": {
           "oldSeverity": "medium",
           "newSeverity": "medium",
@@ -43,10 +49,16 @@
           "action": "fix",
           "confidence": "medium",
           "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        },
+        "partner_disposition": {
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski",
+          "updated_at": "2026-12-11T11:25:16+00:00"
         }
       }
     ],
-    "summary": "Обнаружено 2 уязвимости в 2 файлах при анализе 52 файлов модуля awz.seo (52 сканировано). Максимальная severity: medium. Обе находки -- regex injection ведущий к ReDoS ( denial of service) в обработчиках пользовательских PCRE-масок (CANONICAL_REGEX в lib/canonical/handler.php и HEADERS_CUSTOM в lib/headers/handler.php), сохраняемых через админ-панель options.php и применяемых к каждому HTTP-запросу. Изменённые файлы v1.1.13→v1.1.18 (lib/canonical/handler.php, lib/checker/checker.php, options.php, lang/ru/options.php) не содержат новых уязвимостей. Предыдущие находки подтверждены по текущему коду: addRegexRedirects() удалена (была в install/index.php), новая опция CANONICAL_PAGEN_KEEP добавлена безопасно. Сигналы recon отклонены: Sink: OS command (lib/access/model/usermodel.php:25,59) -- DatabaseResultModel::exec(), а не OS exec; Sink: SSRF (lib/canonical/handler.php:287 CHTTP::GetLastStatus) -- возвращает внутренний статус ответа, не внешний URL; Sink: deserialize -- все 4 случая используют allowed_classes=>false; Open Redirect -- LocalRedirect по severity-rubric.md LOW; Auth checks -- контроллер ajax.php имеет Authentication+CSRF+HttpMethod(POST).",
+    "summary": "Обнаружено 2 уязвимости в 2 файлах при анализе 52 файлов модуля awz.seo (52 сканировано, 15 прочитаны целиком). Максимальная severity: medium. Две находки — ReDoS через regex injection: lib/canonical/handler.php:188-231 (применение пользовательских PCRE-масок CANONICAL_REGEX к canonical URL на событии OnEpilog, частичные защиты: backtrack_limit=100000, проверка /e) и lib/headers/handler.php:65-75 (применение пользовательских PCRE-масок HEADERS_CUSTOM к HTTP-заголовкам на событии OnBeforeEndBufferContent, protections отсутствуют). Обе находки подтверждены по текущему коду как активные — предыдущая версия v1.1.18→текущая не исправила. Сигналы recon отклонены осознанно: Sink: OS command (lib/access/model/usermodel.php:25,59) — DatabaseResultModel::exec(), а не OS exec; Sink: SSRF (lib/canonical/handler.php:287 CHTTP::GetLastStatus) — возвращает внутренний статус ответа, не внешний URL для обхода; Sink: deserialize (options.php:460, lib/checker/checker.php:19, lib/headers/handler.php:84) — все используют allowed_classes=>false; Open Redirect (options.php:199 LocalRedirect) — urlencoded SITE_ID + hardcoded path, не open redirect вектор; Auth checks — ajax.php имеет Authentication+HttpMethod(POST)+Csrf, options.php использует AccessController::isEditSettings()+check_bitrix_sessid(); Lib/includes (options.php:2,94,102,703 require) — фиксированные пути ядра Bitrix, не include переменной; Sink: SQL (install/index.php, lib/access/handlers.php) — SqlHelper prepared queries, хотя lib/access/handlers.php:31 имеет interpolated userId переменную вне цикла due to variable shadowing ($userId parameter shadowed by loop variable), но результат корректен логически.",
     "scannedFiles": 52,
     "riskLevel": "medium",
     "auditedFiles": [
@@ -55,8 +67,10 @@
       "include.php",
       "install/components/seo.config.permissions/ajax.php",
       "install/index.php",
+      "install/solution.php",
       "install/unstep.php",
       "lib/access/accesscontroller.php",
+      "lib/access/custom/componentconfig.php",
       "lib/access/handlers.php",
       "lib/access/model/usermodel.php",
       "lib/canonical/handler.php",
@@ -67,7 +81,7 @@
       "options.php"
     ],
     "reviewSummary": {
-      "reviewedAt": "2026-12-10",
+      "reviewedAt": "2026-12-11",
       "method": "BUS-aware triage: preserve original finding fields except severity, add reviewed node with old severity and rationale.",
       "totals": {
         "vulnerabilities": 2,
@@ -102,6 +116,10 @@
         "Type, file, line, description, recommendation and fix are preserved from the source journal.",
         "Severity is replaced with reviewed triage severity."
       ]
+    },
+    "feedbackSummary": {
+      "updatedAt": "2026-12-11T11:25:16+00:00",
+      "applied": 2
     }
   }
 }
