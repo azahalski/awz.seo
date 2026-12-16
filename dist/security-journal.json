@@ -5,15 +5,15 @@
   },
   "current_state": {
     "status": "needs_review",
-    "last_run_id": "awz.seo-1796987867",
+    "last_run_id": "awz.seo-1797424815",
     "archive_sha256": null,
-    "open_findings": 0,
+    "open_findings": 2,
     "blocking_findings_open": 0,
     "false_positive_findings": 0,
-    "accepted_risk_findings": 2,
-    "fixed_findings": 0,
+    "accepted_risk_findings": 0,
+    "fixed_findings": 2,
     "removed_findings": 0,
-    "total_findings": 2
+    "total_findings": 4
   },
   "runs": [
     {
@@ -32,6 +32,23 @@
         "reopened_findings": 0,
         "resolved_since_previous_run": 0
       }
+    },
+    {
+      "run_id": "awz.seo-1797424815",
+      "created_at": "2026-12-16T09:41:55+00:00",
+      "archive_sha256": null,
+      "scanner_request_id": "awz.seo-1797424815",
+      "input_summary": "Обнаружено 2 уязвимости в 2 файлах при анализе 52 файлов модуля awz.seo (52 сканировано, 15 прочитаны целиком). Максимальная severity: medium. Две находки — ReDoS через regex injection: lib/canonical/handler.php:241-254 (применение пользовательских PCRE-масок CANONICAL_REGEX к canonical URL на событии OnEpilog, частичные защиты: backtrack_limit=100000, проверка /e, фильтр модификаторов) и lib/headers/handler.php:67-71 (применение пользовательских PCRE-масок HEADERS_CUSTOM к HTTP-заголовкам на событии OnBeforeEndBufferContent, защиты отсутствуют). Обе находки подтверждены по текущему коду как активные и сохранились от предыдущей версии без изменений. Изменённые в v1.1.20 файлы lib/canonical/handler.php и lib/redirect/handler.php проверены особенно внимательно: lib/canonical/handler.php — новые/изменённые участки (sanitizeHost rename в stripWww, расширение filterSafeModifiers) не устраняют основную уязвимость (нет защиты от вложенных квантификаторов, нет ограничения длины URL); lib/redirect/handler.php — новый код (buildRedirectUrl, isSiteHost, sanitizeHost, getHost с кэшем) не содержит уязвимых sink-ов. Сигналы recon осознанно отклонены: Sink: OS command (lib/access/model/usermodel.php:25,59) — DatabaseResultModel::exec(), а не OS exec (ORM Query); Sink: SSRF (lib/canonical/handler.php:321 CHTTP::GetLastStatus) — возвращает внутренний статус ответа (4xx/5xx), не внешний URL для обхода; Sink: deserialize (options.php:460, lib/checker/checker.php:19, lib/headers/handler.php:84) — все используют allowed_classes=>false; Open Redirect (options.php:199 LocalRedirect) — urlencoded SITE_ID + hardcoded path, не open redirect вектор; Auth checks — ajax.php имеет Authentication+HttpMethod(POST)+Csrf, options.php использует AccessController::isEditSettings()+check_bitrix_sessid(); Lib/includes (options.php:2,94,102,703 require) — фиксированные пути ядра Bitrix; Sink: SQL (install/index.php, lib/access/handlers.php) — SqlHelper prepared queries, $userId безопасно кастован к int перед конкатенацией.",
+      "summary": {
+        "current_scan_findings": 2,
+        "severity_counts": {
+          "medium": 2
+        },
+        "new_findings": 2,
+        "still_open_findings": 0,
+        "reopened_findings": 0,
+        "resolved_since_previous_run": 2
+      }
     }
   ],
   "findings": [
@@ -40,18 +57,15 @@
       "fingerprint": "8e8a1026a82f6995ad00d7ff3b69b683",
       "type": "Information Disclosure",
       "severity": "medium",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.seo-1796987867",
       "last_seen_run_id": "awz.seo-1796987867",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.seo-1797424815",
       "original_location": {
         "file": "lib/canonical/handler.php",
         "line": "188-231"
       },
-      "current_location": {
-        "file": "lib/canonical/handler.php",
-        "line": "188-231"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/canonical/handler.php",
         "line": "188-231",
@@ -97,26 +111,34 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1797424815",
+          "event": "resolved",
+          "at": "2026-12-16T09:41:55+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.seo-1797424815",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00002",
       "fingerprint": "14ec6256c089b3ce3c36e222c6d2aaae",
       "type": "Information Disclosure",
       "severity": "medium",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.seo-1796987867",
       "last_seen_run_id": "awz.seo-1796987867",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.seo-1797424815",
       "original_location": {
         "file": "lib/headers/handler.php",
         "line": "65-75"
       },
-      "current_location": {
-        "file": "lib/headers/handler.php",
-        "line": "65-75"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/headers/handler.php",
         "line": "65-75",
@@ -162,6 +184,119 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.seo-1797424815",
+          "event": "resolved",
+          "at": "2026-12-16T09:41:55+00:00",
+          "status": "fixed"
+        }
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.seo-1797424815",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
+    },
+    {
+      "journal_finding_id": "JF-00003",
+      "fingerprint": "89aa98d1ae108a00d5bf5ab9a39d7c42",
+      "type": "Information Disclosure",
+      "severity": "medium",
+      "status": "open",
+      "first_seen_run_id": "awz.seo-1797424815",
+      "last_seen_run_id": "awz.seo-1797424815",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/canonical/handler.php",
+        "line": "241-254"
+      },
+      "current_location": {
+        "file": "lib/canonical/handler.php",
+        "line": "241-254"
+      },
+      "latest_vulnerability": {
+        "file": "lib/canonical/handler.php",
+        "line": "241-254",
+        "type": "Information Disclosure",
+        "severity": "medium",
+        "description": "Подтверждена уязвимость ReDoS (Denial of Service) через regex injection в методе applyRegexRules(). Метод принимает сериализованный массив правил CANONICAL_REGEX из Option (хранится per-site, задаётся администратором через options.php POST, строки 156-164), применяя каждое правило к URL каждой страницы на событии main::OnEpilog (событие ядра D7, срабатывает при рендере любого фронтенд-запроса). Код проверяет отсутствие модификатора /e (строка 244), фильтрует небезопасные модификаторы i/m/s/x/u (строка 247), ограничивает pcre.backtrack_limit до 100000 (строка 253) и тестирует паттерн на пустой строке (строка 241). Однако backtrack_limit = 100000 не защищает полностью: достаточно паттерна с катастрофическим бэктрекингом (например, /^(a+)+$/ или /((.+)+)+$/), который исчерпает лимит за ограниченное время и вызов preg_last_error() (строка 256) лишь пропустит правило дальше. Exploit-сценарий: администратор модуля сохраняет CANONICAL_REGEX с паттерном /^(a+){50}b$/ -> x; при запросе страницы с URL, содержащим длинную последовательность 'a', процесс PHP деградирует до backtrack_limit, вызывая задержку обработки страницы.",
+        "recommendation": "Валидировать длину и сложность PCRE-паттерна при сохранении в options.php (максимум ~100 символов, запрет на вложенные квантификаторы типа (..+)+). Для применения правила дополнительно тестировать паттерн на строке максимальной длины (strlen($url) > 2048 -> обрезать). Рассмотреть замену preg_replace на strpos/str_replace для простых случаев.",
+        "fix": "Before:\nif (@preg_match($from, '') === false)\n    continue;\n//модификатор e и прочие небезопасные модификаторы недопустимы\nif (!preg_match('#^(.*?)([a-zA-Z]*)$#s', $from, $m) || strpbrk($m[2], 'e') !== false) {\n    continue;\n}\n$safeModifiers = preg_replace('#[imsxuADSUXJn]#', '', $m[2]);\nif ($safeModifiers !== '') {\n    continue;\n}\n//ограничиваем backtrack на время применения правила (защита от ReDoS)\n$prevBacktrack = ini_get('pcre.backtrack_limit');\nini_set('pcre.backtrack_limit', '100000');\n$result = @preg_replace($from, $to, $url);\n\nAfter:\nif (@preg_match($from, '') === false)\n    continue;\nif (!preg_match('#^(.*?)([a-zA-Z]*)$#s', $from, $m) || strpbrk($m[2], 'e') !== false) {\n    continue;\n}\n$safeModifiers = preg_replace('#[imsxuADSUXJn]#', '', $m[2]);\nif ($safeModifiers !== '') {\n    continue;\n}\n//Дополнительная защита от ReDoS: проверка на вложенные квантификаторы\nif (preg_match('#\\([^)]*[*+][^)]*[)][*+]#', $from)) {\n    continue; // (..+)+ pattern detected\n}\n// Ограничение входной длины URL для регулярного выражения\n$maxUrlLen = strlen($url);\n$searchStr = $maxUrlLen > 2048 ? substr($url, 0, 2048) : $url;\n$prevBacktrack = ini_get('pcre.backtrack_limit');\nini_set('pcre.backtrack_limit', '100000');\n$result = @preg_replace($from, $to, $searchStr);",
+        "reviewed": {
+          "oldSeverity": "medium",
+          "newSeverity": "medium",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.seo-1797424815",
+          "event": "detected",
+          "at": "2026-12-16T09:41:55+00:00",
+          "location": {
+            "file": "lib/canonical/handler.php",
+            "line": "241-254"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00004",
+      "fingerprint": "add6373259e3f53c6213edf4c5905281",
+      "type": "Information Disclosure",
+      "severity": "medium",
+      "status": "open",
+      "first_seen_run_id": "awz.seo-1797424815",
+      "last_seen_run_id": "awz.seo-1797424815",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/headers/handler.php",
+        "line": "67-71"
+      },
+      "current_location": {
+        "file": "lib/headers/handler.php",
+        "line": "67-71"
+      },
+      "latest_vulnerability": {
+        "file": "lib/headers/handler.php",
+        "line": "67-71",
+        "type": "Information Disclosure",
+        "severity": "medium",
+        "description": "Подтверждена уязвимость ReDoS (Denial of Service) через regex injection в методе OnBeforeEndBufferContent(). Событие main::OnBeforeEndBufferContent выполняется на каждой странице сайта. Метод получает сериализованный массив HEADERS_CUSTOM из Option (администратор задаёт маски регулярных выражений через options.php POST). На строках 67-70 определяется, содержит ли маска уже оформленный PCRE-шаблон (наличие разделителя в начале и конце по регулярному выражению); если да — применяется как есть (@preg_match($mask, $uri)), если нет — обёртывается в #...# (@preg_match('#'.$mask.'#', $uri)). Никаких защитных мер нет: ни ограничения длины маски, ни фильтрации опасных модификаторов, ни проверки backtracking, ни таймаута preg_match, ни эскейпинга метасимволов. Атакующий (администратор/оператор с правами редактирования настроек HEADERS_CUSTOM) может сохранить маску с паттерном catastrophic backtracking (например, '/^(a+b)*$/' или '^.{1,100}(a.*){1,100}$'), которая будет выполняться на каждом запросе ко всем страницам сайта. Exploit-сценарий: admin добавляет HEADERS_CUSTOM с MASK='^(a+b)*$' — каждый GET-запрос к любой странице запускает catastrophic backtracking.",
+        "recommendation": "Эскейпить метасимволы пользователя через preg_quote при обёртке в #...#. Если маска уже оформлена как PCRE-шаблон — проверить наличие модификаторов m/i/s/x/u и отвердить если обнаружены, а также тестировать на пустой строке перед применением. Добавить ограничение на длину маски (max ~100 символов).",
+        "fix": "Before:\nif (preg_match('#^(\\S)\\S*\\1[a-z]*$#i', $mask)) {\n    $matched = @preg_match($mask, $uri) === 1;\n} else {\n    $matched = @preg_match('#'.$mask.'#', $uri) === 1;\n}\n\nAfter:\n$maxMaskLen = 100;\nif (strlen($mask) > $maxMaskLen) continue;\n$isPattern = preg_match('#^([^\\\\/])[^\\\\\\\\]*\\\\1[a-z]*$#i', $mask);\nif ($isPattern) {\n    // Уже оформленный PCRE-шаблон: проверить на опасные модификаторы\n    if (preg_match('#[imsxu]#', $mask)) continue;\n    // Тест на ReDoS перед применением\n    if (@preg_match($mask, '') === false) continue;\n    $matched = @preg_match($mask, $uri) === 1;\n} else {\n    // Экранирование мета-символов пользователя\n    $escapedMask = preg_quote($mask, '#');\n    $matched = @preg_match('#'.$escapedMask.'#', $uri) === 1;\n}",
+        "reviewed": {
+          "oldSeverity": "medium",
+          "newSeverity": "medium",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.seo-1797424815",
+          "event": "detected",
+          "at": "2026-12-16T09:41:55+00:00",
+          "location": {
+            "file": "lib/headers/handler.php",
+            "line": "67-71"
+          },
+          "status": "open"
         }
       ]
     }
