@@ -134,12 +134,14 @@ class Handler
                 'select' => ['SERVER_NAME'],
                 'filter' => ['=LID' => $siteId]
             ])->fetch();
-            $siteHost = is_array($row) ? (string)($row['SERVER_NAME'] ?? '') : '';
+            $siteHost = self::extractHost(is_array($row) ? (string)($row['SERVER_NAME'] ?? '') : '');
             if ($siteHost !== '')
                 $host = $siteHost;
         }
 
         $canonical = ($https ? 'https' : 'http').'://'.$host.$newUri;
+        //защита от задвоения слешей (кроме "://")
+        $canonical = (string)preg_replace('#(?<!:)/{2,}#', '/', $canonical);
         $canonical = self::applyRegexRules(
             $canonical,
             (string)Option::get(self::MODULE_ID, self::OPT_REGEX, '', $siteId)
@@ -154,19 +156,51 @@ class Handler
     }
 
     /**
+     * Вырезает протокол и путь, если в SERVER_NAME указан полный URL
+     * (https://host или https://host/path -> host).
+     * Без этого "https://promistrade.by" попадает в canonical как часть хоста
+     * и ломает URL (https://https:promistrade.by/... или //promistrade.by/).
+     */
+    protected static function extractHost(string $raw): string
+    {
+        $raw = trim((string)$raw);
+        if (stripos($raw, 'http') === 0) {
+            $raw = (string)preg_replace('#^https?:#i', '', $raw);
+            $raw = ltrim($raw, '/');
+            $slashPos = strpos($raw, '/');
+            if ($slashPos !== false)
+                $raw = substr($raw, 0, $slashPos);
+        }
+        $host = strtolower((string)preg_replace('#[^a-zA-Z0-9\.\-\:]#', '', $raw));
+        //убираем порт, если он стандартный для схемы не определить - оставляем как есть,
+        //но порт вида ":443"/":80" отбрасываем
+        if (preg_match('#^(.+):(\d+)$#', $host, $m)
+            && ((int)$m[2] === 443 || (int)$m[2] === 80)) {
+            $host = $m[1];
+        }
+        return $host;
+    }
+
+    /** убирает префикс www. (регистронезависимо) */
+    protected static function stripWww(string $host): string
+    {
+        return (string)preg_replace('#^www\.#i', '', $host);
+    }
+
+    /**
      * Проверяет, что хост запроса относится к домену одного из сайтов:
      * совпадает с ним (с учётом www) или является его поддоменом (с учётом www).
      * Защита от подмены заголовка Host в canonical.
      */
     protected static function isAllowedHost(string $host): bool
     {
-        $bare = strtolower((string)preg_replace('#^www\.#i', '', strtolower($host)));
+        $bare = self::stripWww(strtolower($host));
         if ($bare === '') {
             return false;
         }
         $res = \Bitrix\Main\SiteTable::getList(['select' => ['SERVER_NAME']]);
         while ($row = $res->fetch()) {
-            $siteHost = strtolower((string)preg_replace('#^www\.#i', '', strtolower((string)($row['SERVER_NAME'] ?? ''))));
+            $siteHost = self::stripWww(self::extractHost((string)($row['SERVER_NAME'] ?? '')));
             if ($siteHost === '') {
                 continue;
             }
@@ -312,8 +346,8 @@ class Handler
         if ($host === '')
             $host = (string)$request->getServer()->get('SERVER_NAME');
 
-        $host = preg_replace('#[^a-zA-Z0-9\.\-\:]#', '', $host);
+        $host = self::extractHost($host);
 
-        return (string)$host;
+        return $host;
     }
 }

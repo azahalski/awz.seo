@@ -409,6 +409,17 @@ class Handler
      */
     protected static function sanitizeHost(string $host): string
     {
+        $host = trim((string)$host);
+        //если в SERVER_NAME указан полный URL (https://host) - оставляем только хост,
+        //иначе "https://host" превращается в "https:host" и ломает редирект
+        if (stripos($host, 'http') === 0) {
+            $host = (string)preg_replace('#^https?:#i', '', $host);
+            $host = ltrim($host, '/');
+            $slashPos = strpos($host, '/');
+            if ($slashPos !== false) {
+                $host = substr($host, 0, $slashPos);
+            }
+        }
         $host = strtolower((string)preg_replace('#[^a-zA-Z0-9\.\-\:]#', '', $host));
         if (preg_match('#^(.+):\d+$#', $host, $m)) {
             $host = $m[1];
