@@ -56,10 +56,19 @@ class Handler
             return;
 
         $override = Option::get(self::MODULE_ID, self::OPT_OVERRIDE, 'N', $siteId) === 'Y';
-        $hasCanonical = (string)$APPLICATION->GetProperty('canonical', '') !== ''
-            || self::hasCanonicalInHeadStrings();
+        $hasCanonical = (string)$APPLICATION->GetProperty('canonical', '') !== '';
+        $canonicalInHead = self::hasCanonicalInHeadStrings();
+        if ($canonicalInHead) {
+            if (!$override) {
+                //canonical добавлен через AddHeadString - при выключенной перезаписи не мешаем
+                return;
+            }
+            //при включённой перезаписи убираем чужой canonical из AddHeadString,
+            //иначе в <head> останется старый тег (например, с PAGEN_N)
+            self::removeCanonicalHeadStrings();
+        }
         if (!$override && $hasCanonical)
-            return; //canonical уже установлен компонентом (SetPageProperty или AddHeadString) - не мешаем
+            return; //canonical уже установлен компонентом (SetPageProperty) - не мешаем
 
         if (Option::get(self::MODULE_ID, self::OPT_SKIP_ERRORS, 'Y', $siteId) === 'Y' && self::isErrorPage())
             return;
@@ -284,6 +293,38 @@ class Handler
             }
         }
         return false;
+    }
+
+    /**
+     * Удаляет из Asset строки, содержащие <link rel="canonical">
+     * (используется при включённой опции «Перезаписывать существующий canonical»,
+     * чтобы тег, добавленный компонентами через AddHeadString, не дублировал модульный).
+     */
+    protected static function removeCanonicalHeadStrings(): void
+    {
+        $asset = \Bitrix\Main\Page\Asset::getInstance();
+        try {
+            $prop = new \ReflectionProperty($asset, 'strings');
+            $prop->setAccessible(true);
+            $strings = $prop->getValue($asset);
+            if (!is_array($strings))
+                return;
+            foreach ($strings as $location => $items) {
+                if (!is_array($items))
+                    continue;
+                foreach ($items as $key => $item) {
+                    $content = is_array($item) ? (string)($item['CONTENT'] ?? '') : (string)$item;
+                    if ($content !== '' && preg_match('#<link[^>]*rel=["\']canonical["\'][^>]*>#i', $content)) {
+                        unset($strings[$location][$key]);
+                    }
+                }
+                if (empty($strings[$location]))
+                    unset($strings[$location]);
+            }
+            $prop->setValue($asset, $strings);
+        } catch (\ReflectionException $e) {
+            //нет доступа к внутреннему хранилищу Asset - оставляем как есть
+        }
     }
 
     /**
